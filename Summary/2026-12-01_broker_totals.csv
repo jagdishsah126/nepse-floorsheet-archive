@@ -1,0 +1,2 @@
+business_date,broker_id,broker_name,buy_qty,buy_amount,sell_qty,sell_amount,net_cash,gross_turnover,scrips_traded,contracts
+2026-12-01,,,2542815,1224288033.40,2542815,1224288033.40,0.00,2448576066.80,304,13820
