@@ -130,6 +130,20 @@ The Summary scripts are stdlib-only — no pandas, no installs, no network acces
 
 ---
 
+## 🧠 Smart Money Concepts toolkit (`nepse_smc/`)
+
+A self-contained research toolkit layered on this archive: it aggregates the floorsheet into daily OHLCV candles (exact open/close on timestamped days, flagged proxies on backfilled days), runs [Smart Money Concepts indicators](https://github.com/joshyattridge/smart-money-concepts) (BOS/CHoCH, FVG, order blocks, liquidity), measures persistent broker accumulation/distribution from `Summary/`, and writes a combined daily watchlist to `nepse_smc/Reports/`.
+
+```bash
+pip install -r nepse_smc/requirements.txt
+python -m unittest discover -s nepse_smc/tests -t .   # tests
+python -m nepse_smc signals NABIL                     # SMC structure for one symbol
+python -m nepse_smc brokers NABIL --days 20           # broker accumulation / distribution
+python -m nepse_smc scan --top 25                     # combined watchlist (CSV + Markdown)
+```
+
+Methodology, output columns and caveats: [`nepse_smc/README.md`](nepse_smc/README.md).
+
 ## 🚀 Deploy your own instance
 
 1. Fork the repository (or create a fresh one with these scripts).
