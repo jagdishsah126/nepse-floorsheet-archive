@@ -54,7 +54,7 @@ python -m nepse_smc scan --days 20 --top 25
 A pre-built candle cache ships in `nepse_smc/data/daily_candles.csv.gz`, so the first command runs immediately. To rebuild it from `Floorsheet/` yourself:
 
 ```bash
-python -m nepse_smc build --start 2025-01-01 --end 2026-12-17
+python -m nepse_smc build --start 2025-01-01 --end 2026-12-18
 ```
 
 ---
@@ -71,12 +71,12 @@ turnover = sum(contractAmount)      exact every day
 vwap     = turnover / volume        exact every day
 ```
 
-True **open/close** need the intraday order of trades, which only exists when `tradeTime` is populated. In the archive as of **2026-12-17**:
+True **open/close** need the intraday order of trades, which only exists when `tradeTime` is populated. In the archive as of **2026-12-18**:
 
 | | Days | Notes |
 |---|---:|---|
-| Total floorsheet days | 445 | 2025-01-01 → 2026-12-17 |
-| Days with `tradeTime` (exact open/close) | 49 | 2026-09-17 → 2026-12-17 (scraper-observed; a few gaps) |
+| Total floorsheet days | 446 | 2025-01-01 → 2026-12-18 |
+| Days with `tradeTime` (exact open/close) | 50 | 2026-09-17 → 2026-12-18 (scraper-observed; a few gaps) |
 | Backfilled days (no `tradeTime`) | 396 | close = VWAP, open = previous close |
 
 Every candle row carries **`close_exact`** (`True`/`False`). The `signals` command always shows two views side by side: **full history** (proxy close on backfilled days) and **exact OHLC only** (49-day subset). Treat the proxy view as approximate — highs, lows and volume are real, the close used for BOS/CHoCH is not.
@@ -191,7 +191,7 @@ python -m nepse_smc scan         [--end DATE] [--days 20] [--top 25] [--min-turn
 Notes:
 
 * `--end` defaults to the latest day present in both `Floorsheet/` and `Summary/`.
-* `--refresh` rebuilds the candle cache from `Floorsheet/` (445 files, a couple of minutes) before running.
+* `--refresh` rebuilds the candle cache from `Floorsheet/` (446 files, a couple of minutes) before running.
 * `signals`, `brokers`, `rank-brokers`, `scan` all accept `--json` where useful for scripting (scan is tabular; use the CSV).
 
 ### Daily refresh (optional)
@@ -209,9 +209,9 @@ python -m nepse_smc scan --top 25
 
 ## Caveats
 
-* **Not investment advice.** Scores are transparent heuristics over short windows. No backtest has been run; the archive has only 49 days of true open/close for SMC validation.
+* **Not investment advice.** Scores are transparent heuristics over short windows. No backtest has been run; the archive has only 50 days of true open/close for SMC validation.
 * **Data quality gaps.** Six recent days (`2026-12-01`, `12-02`, `12-10`, `12-11`, `12-15`, `12-16`) lack broker attribution in this archive and are skipped in the flow window (listed in each report). Their floorsheets are also partial, so candles for those days may understate high/low/volume. Re-scrape or repair before trusting those dates.
-* **Proxy closes.** 396 of 445 days have no `tradeTime`; close = VWAP, open = previous close there. Real high/low/volume, synthetic open/close. Always check `close_exact` / prefer the exact view for SMC signals.
+* **Proxy closes.** 396 of 446 days have no `tradeTime`; close = VWAP, open = previous close there. Real high/low/volume, synthetic open/close. Always check `close_exact` / prefer the exact view for SMC signals.
 * **SMC was designed for 24h intraday markets.** NEPSE has one ~5-hour session and price bands. Daily-bar BOS/FVG/OB on NEPSE is an adaptation, not the original context. Intraday candles could be built for the 49 timestamped days (`Floorsheet` has `tradeTime`).
 * **Broker houses ≠ beneficial owners.** Net broker flow is an inference about a house's clients, not proof of one smart operator.
 * **Window sensitivity.** 20 days is short; raising `--days` changes persistence flags and scores. Persistence thresholds (60%, min 3 days) live in `config.py`.
