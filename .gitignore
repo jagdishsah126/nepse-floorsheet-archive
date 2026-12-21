@@ -21,3 +21,13 @@ Thumbs.db
 
 # Temp files from atomic writes (DailySummary.write_csv writes *.tmp then renames)
 *.tmp
+
+# Verification / test artifacts
+verification-report.json
+.pytest_cache/
+.coverage
+coverage.xml
+
+# Generated report scratch files
+Reports/.tmp/
+

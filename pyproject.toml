@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nepse-floorsheet-archive"
+version = "0.1.0"
+description = "NEPSE floorsheet archive pipeline: scrape, verify, summarise and report."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+nepse-scrape = "nepse_archive.scrape:main"
+nepse-summary = "nepse_archive.summary:main"
+nepse-backfill = "nepse_archive.backfill:main"
+nepse-recover = "nepse_archive.recover:main"
+nepse-verify = "nepse_archive.verify:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -21,9 +21,15 @@ nepse-floorsheet-archive/
 ├── requirements.txt                # Python dependencies (scraper only)
 ├── .gitignore                      # Standard Python ignores + *.tmp
 ├── README.md                       # Project documentation
-├── Files.md                        # (this file) Codebase map
-├── ReverseEngineering.md           # Full reverse-engineering writeup
-├── credit.md                       # Data provenance (SocrateAI backfill, MeroLagani checks)
+├── docs/
+│   ├── FILE_MAP.md                 # (this file) Codebase map
+│   ├── REVERSE_ENGINEERING.md      # Full reverse-engineering writeup
+│   ├── DATA_PROVENANCE.md          # Data provenance (SocrateAI backfill, MeroLagani checks)
+│   └── REPORTING.md                # Trade-report naming/interpretation guide
+├── Reports/
+│   ├── README.md                   # Report index
+│   └── trade-<date>.md             # One trade analysis report per generation date
+├── trade.md                        # Original/legacy trade analysis report
 ├── NOTICE.md                       # Ownership, attribution & removal/correction requests
 └── LICENSE                         # MIT — code only
 ```
@@ -88,10 +94,10 @@ nepse-floorsheet-archive/
 `contractId`, `stockSymbol`, `buyerMemberId`, `sellerMemberId`, `contractQuantity`,
 `contractRate`, `contractAmount`, `businessDate`, `tradeBookId`, `stockId`,
 `buyerBrokerName`, `sellerBrokerName`, `tradeTime`, `securityName`
-- Backfilled days (via SocrateAI; up to 2026-10-12) leave `tradeBookId`, `stockId`, `tradeTime` empty — see `credit.md`
+- Backfilled days (via SocrateAI; up to 2026-10-12) leave `tradeBookId`, `stockId`, `tradeTime` empty — see `docs/DATA_PROVENANCE.md`
 
 ### `Summary/<YYYY-MM-DD>_brokers.csv` & `Summary/<YYYY-MM-DD>_broker_totals.csv`
 > Per-broker daily aggregates — column meanings in [`Summary/README.md`](Summary/README.md)
 
-### `credit.md` / `NOTICE.md` / `LICENSE`
+### `docs/DATA_PROVENANCE.md` / `NOTICE.md` / `LICENSE`
 > Data provenance, attribution & ownership terms. The market data is © NEPSE; the pipeline code is MIT.

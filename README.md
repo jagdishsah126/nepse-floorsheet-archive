@@ -37,7 +37,7 @@ Column meanings, sign conventions, and regeneration recipes for the Summary file
   - Earlier days — all of 2025, backfilled up to **2026-10-12** including any gap days the scraper missed — come from **SocrateAI's MIT-licensed [`nepse-open-data`](https://github.com/socrateai-official/nepse-open-data)** archive of NEPSE floorsheets, remapped to this archive's schema. Backfilled files leave `tradeTime`, `tradeBookId` and `stockId` **blank**.
   - Quick check: `tradeTime` blank ⇒ backfilled row.
   - One known repair: on **2026-04-29**, contract `2026042901000179` (NIBLGF, 1,000 shares) reached all third-party copies with rate/amount `0.0`. It was restored to **9.14 / 9,140.00** by reconciliation against MeroLagani's official day totals (qty 12,134,360 / NPR 4,986,303,313.38), which the repaired file now matches exactly.
-- Full provenance ledger in [`credit.md`](credit.md); licence & attribution in [`NOTICE.md`](NOTICE.md).
+- Full provenance ledger in [`docs/DATA_PROVENANCE.md`](docs/DATA_PROVENANCE.md); licence & attribution in [`NOTICE.md`](NOTICE.md).
 
 ---
 
@@ -145,7 +145,7 @@ The Summary scripts are stdlib-only — no pandas, no installs, no network acces
 
 Curious about how the `WARNING: UNAUTHORIZED ACCESS` failure was bypassed, the `css.wasm` WebAssembly module was cracked, and the dynamic payload ID formula was extracted from NEPSE's Angular bundle?
 
-👉 **Full step-by-step breakdown in [`ReverseEngineering.md`](ReverseEngineering.md).**
+👉 **Full step-by-step breakdown in [`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md).**
 
 ---
 
@@ -158,17 +158,21 @@ nepse-floorsheet-archive/
 │   └── summary_backfill.yml    # manual: generate Summary/ for past days missing one
 ├── Floorsheet/                 # YYYY-MM-DD.csv — one file per trading day
 ├── Summary/                    # <date>_brokers.csv + <date>_broker_totals.csv (+ README.md)
+├── Reports/                    # dated trade analysis reports (trade-<YYYY-MM-DD>.md)
+├── docs/                       # codebase map, reverse engineering, provenance, reporting guide
+│   ├── FILE_MAP.md
+│   ├── REVERSE_ENGINEERING.md
+│   ├── DATA_PROVENANCE.md
+│   └── REPORTING.md
 ├── nepse_auth.py               # Salter-token de-obfuscation & dynamic payload-id math
 ├── nepse_client.py             # HTTP client: session, retries, auto re-auth, pagination
 ├── scrape_daily.py             # daily entry point (weekend / duplicate / holiday guards)
 ├── DailySummary.py             # floorsheet → per-broker Summary/ files (stdlib-only)
 ├── summaryBackfill.py          # bulk regeneration of Summary/ for past days
 ├── requirements.txt            # scraper dependencies (requests, pandas, pytz, urllib3)
+├── trade.md                    # original trade analysis report (legacy)
 ├── .gitignore
 ├── README.md                   # ← you are here
-├── Files.md                    # codebase map with per-file details
-├── ReverseEngineering.md       # full reverse-engineering writeup
-├── credit.md                   # data provenance (SocrateAI backfill, MeroLagani checks)
 ├── NOTICE.md                   # ownership, attribution, removal/correction requests
 └── LICENSE                     # MIT — covers code, not the market data
 ```
@@ -180,7 +184,7 @@ nepse-floorsheet-archive/
 - All data here originates from the **daily floorsheet published publicly by the
   Nepal Stock Exchange (NEPSE)** — [nepalstock.com.np](https://www.nepalstock.com.np/).
   Trading days this archive's own automation did not see were backfilled from an open
-  mirror of the same source; see [`credit.md`](credit.md).
+  mirror of the same source; see [`docs/DATA_PROVENANCE.md`](docs/DATA_PROVENANCE.md).
 - Underlying market data remains © NEPSE; this archive claims no ownership.
 - Independent open-source project — **not** affiliated with, endorsed by, or authorized by
   NEPSE, SEBON, or any broker. Names are used nominatively, to identify the data source only.
