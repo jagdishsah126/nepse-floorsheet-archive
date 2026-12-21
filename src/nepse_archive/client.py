@@ -10,10 +10,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 import pandas as pd
 
-try:
-    from .nepse_auth import parse_access_token, calculate_floorsheet_payload_id
-except (ImportError, ValueError):
-    from nepse_auth import parse_access_token, calculate_floorsheet_payload_id
+from .auth import parse_access_token, calculate_floorsheet_payload_id
 
 logger = logging.getLogger(__name__)
 
