@@ -1,5 +1,32 @@
 # Changelog
 
+## Organized branch — Phase 4 (automation & hygiene)
+
+- Added `tests.yml` (path-filtered unit-test CI, so multi-GB data pushes do not trigger it).
+- Added `trade_report.yml` (manual generation of a dated report into `Reports/`).
+- Added operator tools: `tools/reconcile_chukul.py` (read-only audit),
+  `tools/repair_dates.py` (explicit opt-in repairs, `--yes` required) and
+  `tools/generate_trade_report.py` (reproducible Summary-only report).
+- Added a `concurrency` group to `daily_scrape.yml` to prevent overlapping scrape runs.
+
+## Organized branch — Phase 3 (cleanup)
+
+- Removed the temporary root-level compatibility shims.
+- README and `docs/FILE_MAP.md` now document only `python -m nepse_archive.*`
+  entrypoints and installed console scripts.
+
+## Organized branch — Phase 2 (code relocation)
+
+- Moved all seven scripts into the importable `src/nepse_archive/` package.
+- Added `paths.py` as the single source of truth for `Floorsheet/` and `Summary/`,
+  making commands independent of the current working directory while preserving
+  the public raw-data URLs.
+- Converted cross-script imports and `recover`'s shell-out into direct package calls.
+- Workflows now install the package and call `python -m nepse_archive.<module>`.
+- Added offline unit tests (`tests/test_paths.py`, `test_summary.py`, `test_verify.py`)
+  and `requirements-dev.txt`.
+- Verified byte-identical regenerated summaries and full offline Step-2 reconciliation.
+
 ## Organized branch — Phase 1 (repository layout)
 
 - Moved docs to `docs/`: `FILE_MAP.md`, `REVERSE_ENGINEERING.md`, `DATA_PROVENANCE.md`.

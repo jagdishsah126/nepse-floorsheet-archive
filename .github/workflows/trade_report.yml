@@ -1,0 +1,55 @@
+name: Trade Report
+
+on:
+  workflow_dispatch:
+    inputs:
+      generation_date:
+        description: "Report generation date YYYY-MM-DD (blank = today, NPT)"
+        required: false
+        default: ""
+      latest:
+        description: "Latest trading day YYYY-MM-DD (blank = newest in Summary/)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trade-report
+  cancel-in-progress: false
+
+jobs:
+  generate-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🐍 Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 📝 Generate Dated Trade Report
+        env:
+          GENERATION_DATE: ${{ inputs.generation_date }}
+          LATEST_DATE: ${{ inputs.latest }}
+        run: |
+          ARGS=""
+          if [ -n "$GENERATION_DATE" ]; then ARGS="$ARGS --date $GENERATION_DATE"; fi
+          if [ -n "$LATEST_DATE" ]; then ARGS="$ARGS --latest $LATEST_DATE"; fi
+          python3 tools/generate_trade_report.py $ARGS --update-index
+
+      - name: 🚀 Commit Report
+        run: |
+          git config --local user.email "foreverzaraa@gmail.com"
+          git config --local user.name "Your Zara"
+          git add Reports/
+          if git diff --staged --quiet; then
+            echo "ℹ️ No report changes to commit."
+          else
+            git commit -m "📝 Trade analysis report [skip ci]"
+            git push
+            echo "✅ Committed and pushed the new trade report."
+          fi
