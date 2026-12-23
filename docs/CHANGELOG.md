@@ -1,5 +1,18 @@
 # Changelog
 
+## Organized branch — scraper resilience & 2026-12-22 recovery
+
+- `nepse_archive.client.get_floorsheet_page()` now retries transient HTTP 404/429/5xx
+  and malformed responses with backoff (5 attempts), recomputes the dynamic payload
+  ID per attempt, and forces re-authentication on 401/`UNAUTHORIZED`.
+- `nepse_archive.scrape` falls back to Chukul's archived records when NEPSE pagination
+  still fails, so a flaky API response no longer costs an entire trading day.
+- Added `tests/test_client.py` covering 404 retry, 401 re-auth, and persistent-failure
+  behaviour.
+- Restored `Floorsheet/2026-12-22.csv` + both Summary files from Chukul (37,707
+  contracts, NPR 3,534,627,460.84); Step-2 reconciliation PASS and 0 missing/extra
+  contracts vs Chukul. Disclosed in `docs/DATA_PROVENANCE.md` and `NOTICE.md`.
+
 ## Organized branch — Phase 4 (automation & hygiene)
 
 - Added `tests.yml` (path-filtered unit-test CI, so multi-GB data pushes do not trigger it).

@@ -26,7 +26,7 @@ class NepseClient:
         retry_strategy = Retry(
             total=max_retries,
             backoff_factor=1,
-            status_forcelist=[500, 502, 503, 504],
+            status_forcelist=[429, 500, 502, 503, 504],
             allowed_methods=["HEAD", "GET", "POST"]
         )
         adapter = HTTPAdapter(max_retries=retry_strategy)
@@ -109,6 +109,7 @@ class NepseClient:
         buyer_broker: Optional[Union[str, int]] = None,
         seller_broker: Optional[Union[str, int]] = None,
         contract_no: Optional[Union[str, int]] = None,
+        page_retries: int = 5,
     ) -> Dict[str, Any]:
         """
         Fetch a single page of floorsheet data.
@@ -141,21 +142,58 @@ class NepseClient:
         query_string = "&".join(query_params)
         url = f"{self.BASE_URL}/api/nots/nepse-data/floorsheet?{query_string}"
 
-        payload_id = self.get_floorsheet_payload_id()
-        payload = {"id": payload_id}
-
         headers = {"Content-Type": "application/json"}
-        resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
+        last_resp: Optional[requests.Response] = None
 
-        # Check for expired token or unauthorized access
-        if "UNAUTHORIZED" in resp.text or resp.status_code == 401:
-            logger.warning("Token expired or unauthorized. Re-authenticating...")
-            self.authenticate(force_refresh=True)
-            payload_id = self.get_floorsheet_payload_id()
-            resp = self.session.post(url, json={"id": payload_id}, headers=headers, timeout=self.timeout)
+        # NEPSE intermittently returns transient 404/401 on otherwise valid pages
+        # (including mid-pagination), so retry with backoff and refresh auth on
+        # 401/UNAUTHORIZED instead of aborting the entire scrape on one bad page.
+        for attempt in range(1, page_retries + 1):
+            try:
+                payload_id = self.get_floorsheet_payload_id()
+                resp = self.session.post(
+                    url, json={"id": payload_id}, headers=headers, timeout=self.timeout
+                )
+            except requests.RequestException as exc:
+                if attempt == page_retries:
+                    raise
+                logger.warning(
+                    "Transient request error on page %s (attempt %s/%s): %s",
+                    page, attempt, page_retries, exc,
+                )
+                time.sleep(min(2 ** attempt, 10))
+                continue
 
-        resp.raise_for_status()
-        return resp.json()
+            last_resp = resp
+            if resp.status_code == 200 and "UNAUTHORIZED" not in resp.text:
+                try:
+                    return resp.json()
+                except ValueError:
+                    if attempt == page_retries:
+                        raise
+                    logger.warning(
+                        "Malformed JSON on page %s (attempt %s/%s); retrying...",
+                        page, attempt, page_retries,
+                    )
+            elif resp.status_code == 401 or "UNAUTHORIZED" in resp.text:
+                logger.warning(
+                    "Token expired or unauthorized on page %s (attempt %s/%s); re-authenticating...",
+                    page, attempt, page_retries,
+                )
+                self.authenticate(force_refresh=True)
+            else:
+                logger.warning(
+                    "Unexpected HTTP %s on page %s (attempt %s/%s); retrying...",
+                    resp.status_code, page, attempt, page_retries,
+                )
+
+            if attempt == page_retries:
+                break
+            time.sleep(min(2 ** attempt, 10))
+
+        assert last_resp is not None
+        last_resp.raise_for_status()
+        raise RuntimeError(f"NEPSE floorsheet page {page} failed after {page_retries} attempts")
 
     def scrape_all_floorsheet(
         self,

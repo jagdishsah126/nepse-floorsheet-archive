@@ -27,7 +27,11 @@ How the full 2025-to-present record was assembled:
   [`docs/DATA_PROVENANCE.md`](docs/DATA_PROVENANCE.md).
 - One contract record (2026-04-29) reached all third-party copies with invalid zero
   values; it was restored by reconciliation against MeroLagani's published official
-  daily totals. Every such repair is documented in [`docs/DATA_PROVENANCE.md`](docs/DATA_PROVENANCE.md).
+  daily totals.
+- Days where NEPSE's live API returned incomplete data or repeated transient 404s
+  were restored from Chukul's public floorsheet API (including 2026-12-22), with
+  broker/security names enriched from NEPSE metadata. Every such repair is disclosed
+  in [`docs/DATA_PROVENANCE.md`](docs/DATA_PROVENANCE.md).
 
 No record in this repository is fabricated: every row originates from NEPSE's
 floorsheet (directly or via the mirror above), and every repair against a secondary
