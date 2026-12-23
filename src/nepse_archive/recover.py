@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-recover_floorsheet.py — Recovers missing historical daily floorsheet data
-via Chukul's historical archive API and enriches it with official NEPSE metadata.
+Recover missing historical daily floorsheet data via Chukul's archive API
+and enrich it with official NEPSE metadata.
 
 Output:
     Floorsheet/<date>.csv
-    Then invokes DailySummary.py to produce:
+    Then calls nepse_archive.summary to produce:
     Summary/<date>_brokers.csv
     Summary/<date>_broker_totals.csv
 """
@@ -17,7 +17,9 @@ import time
 import requests
 import pandas as pd
 
-from nepse_client import NepseClient
+from . import summary
+from .client import NepseClient
+from .paths import FLOORSHEET_DIR
 
 
 def get_nepse_metadata(client: NepseClient):
@@ -122,9 +124,8 @@ def fetch_chukul_floorsheet(date_str: str):
 
 def build_and_save_floorsheet(date_str: str, raw_records: list, broker_map: dict, sec_map: dict):
     """Transforms raw records into the official floorsheet CSV format."""
-    output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Floorsheet")
-    os.makedirs(output_dir, exist_ok=True)
-    output_file = os.path.join(output_dir, f"{date_str}.csv")
+    FLOORSHEET_DIR.mkdir(parents=True, exist_ok=True)
+    output_file = FLOORSHEET_DIR / f"{date_str}.csv"
 
     rows = []
     for r in raw_records:
@@ -195,15 +196,14 @@ def main():
     # 3. Transform and save Floorsheet CSV
     output_file = build_and_save_floorsheet(date_str, raw_records, broker_map, sec_map)
 
-    # 4. Generate Broker Summary
-    summary_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "DailySummary.py")
-    if os.path.exists(summary_script):
-        print(f"\n📊 Generating broker summary for {date_str}...")
-        res = os.system(f"python3 {summary_script} --date {date_str}")
-        if res == 0:
-            print("✅ Broker summary generated successfully.")
-        else:
-            print(f"⚠️ Warning: DailySummary.py exited with code {res}")
+    # 4. Generate Broker Summary — call the package module directly instead of
+    # shelling out to a root-level script.
+    print(f"\n📊 Generating broker summary for {date_str}...")
+    exit_code = summary.main(["--date", date_str])
+    if exit_code == 0:
+        print("✅ Broker summary generated successfully.")
+    else:
+        print(f"⚠️ Warning: summary builder exited with code {exit_code}")
 
     print("\n🏁 Recovery process completed successfully!")
 

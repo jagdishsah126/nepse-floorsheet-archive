@@ -50,6 +50,9 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: 📦 Install Package
+        run: pip install -e .
+
       - name: 🔍 Execute Verification
         env:
           STEP: ${{ inputs.step }}
@@ -75,8 +78,8 @@ jobs:
             ARGS="$ARGS --start $SIX_MONTHS_AGO"
           fi
 
-          echo "Running: python Verify.py $ARGS"
-          python Verify.py $ARGS
+          echo "Running: python -m nepse_archive.verify $ARGS"
+          python -m nepse_archive.verify $ARGS
 
       - name: 📤 Upload Verification Artifact
         if: always()

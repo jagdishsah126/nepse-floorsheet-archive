@@ -39,6 +39,17 @@ CONNECTION WITH THE DATA OR THE USE OR OTHER DEALINGS IN THE DATA.
 - Used for: validation only — daily quantity/amount totals and checking whether dates missing from the archive were trading days; also used to restore the invalid zero values of contract `2026042901000179` on 2026-04-29 (rate 9.14 / amount 9,140.00 for 1,000 shares, verified against MeroLagani's official day totals of qty 12,134,360 / NPR 4,986,303,313.38). No MeroLagani data is stored in this repository.
 - Modified: n/a
 
+## Chukul Floorsheet API (verification & recovery)
+- Source: https://chukul.com/api/data/floorsheet/bydate/?date=<YYYY-MM-DD>
+- Used for: read-only reconciliation (`tools/reconcile_chukul.py`, `Verify.py` Step 1)
+  and for repairing/restoring days where NEPSE's live pagination failed or returned
+  incomplete records. Repaired rows keep Chukul's fields mapped to this archive's
+  14-column schema, with `tradeTime`, `tradeBookId` and `stockId` left empty and
+  broker/security names enriched from NEPSE metadata.
+- Recovered/verified dates: 2026-03-23/24/29, 2026-04-10, 2026-12-01/02/10/11/15/16
+  and 2026-12-22 (37,707 contracts, NPR 3,534,627,460.84 — restored after three
+  consecutive NEPSE API 404 pagination failures).
+
 ## Derived files (`Summary/`)
-- Generated from the archived `Floorsheet/` CSVs by `DailySummary.py` — a separate
-  data source, attribution flows to the sources above.
+- Generated from the archived `Floorsheet/` CSVs by `nepse_archive.summary` — a
+  separate data source, attribution flows to the sources above.

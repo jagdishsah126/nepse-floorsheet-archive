@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""summaryBackfill.py — generate `Summary/` files for Floorsheet days missing one.
+"""Generate `Summary/` files for Floorsheet days missing one.
 
 Every Floorsheet day that lacks a Summary file gets both, using the exact
 same logic as the daily job:
@@ -7,14 +7,14 @@ same logic as the daily job:
     Floorsheet/YYYY-MM-DD.csv  ->  Summary/YYYY-MM-DD_brokers.csv
                                    Summary/YYYY-MM-DD_broker_totals.csv
 
-Reuses DailySummary.py, so output is identical to the daily workflow.
+Reuses :mod:`nepse_archive.summary`, so output is identical to the daily workflow.
 Stdlib only: no pandas, no installs, no network access.
 
 Examples:
-    python3 summaryBackfill.py --dry-run
-    python3 summaryBackfill.py
-    python3 summaryBackfill.py --limit 50
-    python3 summaryBackfill.py --start 2025-01-01 --end 2025-06-30
+    python3 -m nepse_archive.backfill --dry-run
+    python3 -m nepse_archive.backfill
+    python3 -m nepse_archive.backfill --limit 50
+    python3 -m nepse_archive.backfill --start 2025-01-01 --end 2025-06-30
 """
 
 from __future__ import annotations
@@ -22,13 +22,9 @@ from __future__ import annotations
 import argparse
 import sys
 from datetime import datetime
-from pathlib import Path
 
-import DailySummary as D
-
-BASE_DIR = Path(__file__).resolve().parent
-FLOORSHEET_DIR = BASE_DIR / "Floorsheet"
-SUMMARY_DIR = BASE_DIR / "Summary"
+from . import summary as D
+from .paths import FLOORSHEET_DIR, SUMMARY_DIR
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:

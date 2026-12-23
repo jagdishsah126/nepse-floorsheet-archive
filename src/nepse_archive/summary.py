@@ -8,10 +8,10 @@ Reads  Floorsheet/YYYY-MM-DD.csv  and writes:
 Stdlib only: no pandas, no installs, no network access.
 
 Examples:
-    python3 DailySummary.py
-    python3 DailySummary.py --date 2026-10-27
-    python3 DailySummary.py --file 2026-10-27.csv
-    python3 DailySummary.py --broker 58
+    python3 -m nepse_archive.summary
+    python3 -m nepse_archive.summary --date 2026-10-27
+    python3 -m nepse_archive.summary --file 2026-10-27.csv
+    python3 -m nepse_archive.summary --broker 58
 """
 
 from __future__ import annotations
@@ -26,9 +26,8 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-BASE_DIR = Path(__file__).resolve().parent
-FLOORSHEET_DIR = BASE_DIR / "Floorsheet"
-SUMMARY_DIR = BASE_DIR / "Summary"
+from .paths import FLOORSHEET_DIR, SUMMARY_DIR
+
 NEPAL_TZ = ZoneInfo("Asia/Kathmandu")
 
 REQUIRED_COLUMNS = {

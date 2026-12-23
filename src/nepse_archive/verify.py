@@ -23,8 +23,10 @@ import subprocess
 import sys
 import time
 import urllib.request
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Set, Tuple
+
+from .paths import FLOORSHEET_DIR, REPO_ROOT
 
 
 CHUKUL_FLOORSHEET_URL = "https://chukul.com/api/data/floorsheet/bydate/?date={date}"
@@ -40,7 +42,8 @@ def get_available_dates() -> List[str]:
             ["git", "ls-tree", "-r", "--name-only", "HEAD:Floorsheet"],
             capture_output=True,
             text=True,
-            check=True
+            check=True,
+            cwd=REPO_ROOT,
         )
         dates = [
             line.replace(".csv", "")
@@ -53,11 +56,11 @@ def get_available_dates() -> List[str]:
         pass
 
     # Fallback to filesystem
-    if os.path.exists("Floorsheet"):
+    if FLOORSHEET_DIR.exists():
         dates = [
-            f.replace(".csv", "")
-            for f in os.listdir("Floorsheet")
-            if f.endswith(".csv")
+            path.stem
+            for path in FLOORSHEET_DIR.iterdir()
+            if path.is_file() and path.suffix == ".csv"
         ]
         return sorted(dates)
 
@@ -65,16 +68,18 @@ def get_available_dates() -> List[str]:
 
 
 def read_repo_csv(path: str) -> Optional[str]:
-    """Read CSV from disk, or fallback to `git show HEAD:<path>`."""
-    if os.path.exists(path):
-        with open(path, "r", encoding="utf-8") as f:
+    """Read a repo-relative CSV from disk, or fall back to ``git show``."""
+    disk_path = REPO_ROOT / path
+    if disk_path.is_file():
+        with open(disk_path, "r", encoding="utf-8") as f:
             return f.read()
     try:
         res = subprocess.run(
             ["git", "show", f"HEAD:{path}"],
             capture_output=True,
             text=True,
-            check=True
+            check=True,
+            cwd=REPO_ROOT,
         )
         return res.stdout
     except Exception:
@@ -423,7 +428,7 @@ def generate_markdown_summary(step: str, results_step1: List[Dict[str, Any]], re
     """Generate GitHub-friendly Markdown summary table."""
     lines: List[str] = []
     lines.append("## 📊 NEPSE Archive Verification Report\n")
-    lines.append(f"- **Generated:** {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    lines.append(f"- **Generated:** {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
     lines.append(f"- **Step(s) Executed:** `{step}`\n")
 
     if results_step1:
@@ -537,7 +542,7 @@ def main():
     # Output JSON report if requested
     if args.output:
         report = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "step": step,
             "total_days": len(target_dates),
             "step1_results": results_step1,

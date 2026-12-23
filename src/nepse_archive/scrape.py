@@ -22,7 +22,9 @@ from datetime import datetime
 import pytz
 import pandas as pd
 
-from nepse_client import NepseClient
+from . import recover
+from .client import NepseClient
+from .paths import FLOORSHEET_DIR
 
 
 def get_nepal_now() -> datetime:
@@ -45,6 +47,21 @@ def is_trading_day() -> bool:
     return get_nepal_now().weekday() < 5   # 0–4 → Mon–Fri
 
 
+def save_from_chukul(target_date: str, client: NepseClient) -> int | None:
+    """Rescue a trading day from Chukul when NEPSE pagination repeatedly fails."""
+    try:
+        client.authenticate(force_refresh=True)
+        broker_map, sec_map = recover.get_nepse_metadata(client)
+        raw_records = recover.fetch_chukul_floorsheet(target_date)
+        if not raw_records:
+            return None
+        recover.build_and_save_floorsheet(target_date, raw_records, broker_map, sec_map)
+        return len(raw_records)
+    except Exception as error:
+        print(f"⚠️ Chukul fallback error: {error}", file=sys.stderr)
+        return None
+
+
 def set_github_output(name: str, value: str):
     """Sets a step output variable for GitHub Actions if running in CI."""
     output_path = os.environ.get("GITHUB_OUTPUT")
@@ -65,7 +82,7 @@ def main():
     print(f"📅 Local Calendar Date   : {today_str} ({now_npt.strftime('%A')})")
     print("==================================================")
 
-    output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Floorsheet")
+    output_dir = str(FLOORSHEET_DIR)
     os.makedirs(output_dir, exist_ok=True)
 
     client = NepseClient()
@@ -146,33 +163,47 @@ def main():
         print(f"📥 Page {current}/{total} | Scraped: {count:,}/{total_records:,} records ({pct:.1f}%)")
 
     print(f"📥 Commencing full extraction of {total_elements:,} transactions for {target_date}...")
-    all_records = client.scrape_all_floorsheet(
-        size=500,
-        max_pages=None,
-        sort_by="contractId",
-        sort_order="desc",
-        delay=0.3,
-        progress_callback=progress_callback
-    )
+    try:
+        all_records = client.scrape_all_floorsheet(
+            size=500,
+            max_pages=None,
+            sort_by="contractId",
+            sort_order="desc",
+            delay=0.3,
+            progress_callback=progress_callback
+        )
+    except Exception as error:
+        # NEPSE can return persistent 404s mid-pagination; rescue the day from
+        # Chukul rather than losing the session entirely.
+        print(f"⚠️ NEPSE extraction failed: {error}", file=sys.stderr)
+        print(f"🔄 Falling back to Chukul archive for {target_date}...", file=sys.stderr)
+        fallback_rows = save_from_chukul(target_date, client)
+        if fallback_rows is None:
+            print("❌ Chukul fallback also failed; no file written.", file=sys.stderr)
+            set_github_output("scraped_date", "")
+            sys.exit(1)
+        total_rows = fallback_rows
+        total_turnover = None
+    else:
+        if not all_records:
+            print("❌ No records could be extracted.", file=sys.stderr)
+            set_github_output("scraped_date", "")
+            sys.exit(1)
 
-    if not all_records:
-        print("❌ No records could be extracted.", file=sys.stderr)
-        set_github_output("scraped_date", "")
-        sys.exit(1)
-
-    # 4. Convert and Save
-    df = pd.DataFrame(all_records)
-    df.to_csv(output_file, index=False)
+        # 4. Convert and Save
+        df = pd.DataFrame(all_records)
+        df.to_csv(output_file, index=False)
+        total_rows = len(df)
+        total_turnover = df["contractAmount"].sum() if "contractAmount" in df.columns else None
 
     file_size_mb = os.path.getsize(output_file) / (1024 * 1024)
 
     print("\n==================================================")
     print("🎉 Successfully completed floorsheet extraction!")
     print(f"📁 Destination: {output_file}")
-    print(f"📝 Total Rows Saved: {len(df):,}")
+    print(f"📝 Total Rows Saved: {total_rows:,}")
     print(f"💾 File Size: {file_size_mb:.2f} MB")
-    if "contractAmount" in df.columns:
-        total_turnover = df["contractAmount"].sum()
+    if total_turnover is not None:
         print(f"💰 Total Turnover Recorded: NPR {total_turnover:,.2f}")
     print("==================================================")
 

@@ -14,7 +14,7 @@ Limited (NEPSE) publishes publicly on its own website**:
 - NEPSE official website: <https://www.nepalstock.com.np/>
 - Source document: the publicly downloadable daily "Floorsheet" report
 - Retrieval method: automated, polite, once-per-trading-day retrieval (see
-  [`ReverseEngineering.md`](ReverseEngineering.md) for the technical context)
+  [`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md) for the technical context)
 
 How the full 2025-to-present record was assembled:
 
@@ -24,14 +24,18 @@ How the full 2025-to-present record was assembled:
   through **2026-10-12** — were **backfilled** from SocrateAI's MIT-licensed
   [`nepse-open-data`](https://github.com/socrateai-official/nepse-open-data) mirror of
   NEPSE's floorsheets, remapped to this archive's schema; provenance details are in
-  [`credit.md`](credit.md).
+  [`docs/DATA_PROVENANCE.md`](docs/DATA_PROVENANCE.md).
 - One contract record (2026-04-29) reached all third-party copies with invalid zero
   values; it was restored by reconciliation against MeroLagani's published official
-  daily totals. Every such repair is documented in [`credit.md`](credit.md).
+  daily totals.
+- Days where NEPSE's live API returned incomplete data or repeated transient 404s
+  were restored from Chukul's public floorsheet API (including 2026-12-22), with
+  broker/security names enriched from NEPSE metadata. Every such repair is disclosed
+  in [`docs/DATA_PROVENANCE.md`](docs/DATA_PROVENANCE.md).
 
 No record in this repository is fabricated: every row originates from NEPSE's
 floorsheet (directly or via the mirror above), and every repair against a secondary
-source is disclosed here and in [`credit.md`](credit.md).
+source is disclosed here and in [`docs/DATA_PROVENANCE.md`](docs/DATA_PROVENANCE.md).
 
 ## 2. Ownership & Attribution
 

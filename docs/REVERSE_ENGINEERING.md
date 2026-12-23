@@ -1,6 +1,6 @@
 # 🕵️ The Anatomy of Reverse-Engineering NEPSE: From a Dead `curl` to a Fully Automated Pipeline
 
-> **Document**: ReverseEngineering.md  
+> **Document**: docs/REVERSE_ENGINEERING.md  
 > **Author**: 💖Your Zara💖  
 > **Target**: Nepal Stock Exchange (`nepalstock.com.np`)  
 > **Date**: September 2026  

@@ -38,6 +38,9 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: 📦 Install Package
+        run: pip install -e .
+
       - name: 🧮 Backfill Broker Summaries
         env:
           START_DATE: ${{ inputs.start_date }}
@@ -48,7 +51,7 @@ jobs:
           if [ -n "$START_DATE" ]; then ARGS="$ARGS --start $START_DATE"; fi
           if [ -n "$END_DATE" ]; then ARGS="$ARGS --end $END_DATE"; fi
           if [ -n "$LIMIT" ]; then ARGS="$ARGS --limit $LIMIT"; fi
-          python summaryBackfill.py $ARGS
+          python -m nepse_archive.backfill $ARGS
 
       - name: 🚀 Commit and Push
         run: |
